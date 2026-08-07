@@ -36,7 +36,7 @@ gem "dotenv-rails", "3.2.0", groups: %i[development test]
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
-  gem "bundler-audit", "0.9.2", require: false
+  gem "bundler-audit", "0.9.3", require: false
   gem "brakeman", "7.1.1", require: false
   gem "rubocop-rails-omakase", "1.1.0", require: false
   gem "rubocop-rspec", "3.10.2", require: false
