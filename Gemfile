@@ -19,7 +19,7 @@ gem "pundit", "2.5.2"
 # Pagination
 # Pinned to the last release on Pagy's classic Backend/Frontend API
 # (v43+ is a from-scratch rewrite with a different, less-documented API).
-gem "pagy", "9.4.0"
+gem "pagy", "43.6.1"
 
 # Rate limiting / abuse protection
 gem "rack-attack", "6.8.0"
