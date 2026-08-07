@@ -4,7 +4,7 @@ ruby "3.4.7"
 
 # Core framework
 gem "rails", "8.1.3.1"
-gem "pg", "1.5.9"
+gem "pg", "1.6.3"
 gem "puma", "8.0.2"
 gem "bootsnap", "1.24.6", require: false
 gem "ostruct", "0.6.3" # transitive dep of rswag-ui; pinned ahead of Ruby 3.5 removing it from default gems
