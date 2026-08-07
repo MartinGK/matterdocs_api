@@ -1,0 +1,512 @@
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --border: #dfe3e8;
+  --text: #1f2530;
+  --muted: #6b7280;
+  --primary: #2f5fdb;
+  --primary-dark: #23459c;
+  --danger: #d64545;
+  --success: #1f9d55;
+  --warning: #b8860b;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.hidden { display: none !important; }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Shell / header */
+.shell-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.shell-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+}
+.brand { font-weight: 700; font-size: 16px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.shell-nav { display: flex; gap: 4px; flex: 1; }
+.shell-nav a {
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+.shell-nav a:hover { background: var(--bg); text-decoration: none; }
+.shell-nav a.active { color: var(--primary); background: #eaf0fe; }
+.shell-org { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.shell-org select { font-size: 13px; }
+
+main#app { padding: 24px 20px 60px; }
+
+/* Layout helpers */
+.flex { display: flex; align-items: center; gap: 10px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mt { margin-top: 16px; }
+.mb { margin-bottom: 16px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 4px; }
+h3 { font-size: 14px; margin: 0 0 4px; }
+
+/* Cards / panels */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover { background: var(--bg); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: #fdecec; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-sm { padding: 4px 8px; font-size: 12px; }
+
+/* Forms */
+.form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.field-error input,
+.field-error select,
+.field-error textarea { border-color: var(--danger); }
+.error-text { color: var(--danger); font-size: 12px; }
+.form-banner {
+  background: #fdecec;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+/* Tables */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
+.table tr:hover td { background: #fafbfc; }
+.table-empty { padding: 24px; text-align: center; color: var(--muted); }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.badge-open, .badge-active { background: #e6f6ec; color: var(--success); }
+.badge-closed, .badge-inactive { background: #f0f1f3; color: var(--muted); }
+.badge-archived { background: #fdf2e3; color: var(--warning); }
+.badge-checked-out { background: #fdecec; color: var(--danger); }
+.badge-role { background: #eaf0fe; color: var(--primary); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  padding: 8px 14px;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--text); }
+.tab.tab-active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* Toasts */
+/* Bottom-right, not top-right: every screen's primary action button
+   (e.g. "New client", "New matter") lives top-right of its own header
+   row, and a stack of two or more toasts there would sit on top of it --
+   confirmed by an automated click-through test where a real click on
+   "New matter" landed on an unrelated still-visible toast instead. */
+.toast-host {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+  max-width: 320px;
+}
+.toast {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  color: #fff;
+  cursor: pointer;
+}
+.toast-error { background: var(--danger); }
+.toast-success { background: var(--success); }
+.toast-info { background: #4b5563; }
+
+/* Pagination */
+.pagination { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.pagination .muted { font-size: 12px; }
+
+/* Auth screen */
+.auth-wrap { max-width: 380px; margin: 60px auto; }
+.auth-toggle { display: flex; gap: 4px; margin-bottom: 16px; }
+.auth-toggle button { flex: 1; }
+.seed-creds { font-size: 12px; }
+.seed-creds table { width: 100%; }
+.seed-creds td { padding: 3px 6px; }
+.seed-creds button { cursor: pointer; }
+
+/* ==========================================================================
+   Study Mode
+   ========================================================================== */
+
+.study-toggle-fixed {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 900;
+}
+
+.study-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 10px 5px 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.study-toggle-track {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--border);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  transition: background 0.15s ease;
+}
+.study-toggle-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+.study-toggle-on .study-toggle-track { background: var(--primary); }
+.study-toggle-on .study-toggle-thumb { transform: translateX(12px); }
+.study-toggle-on { color: var(--primary); }
+
+/* Panel: side drawer on desktop, full-screen sheet below the breakpoint.
+   The backdrop (click-outside-to-close, dims the rest of the page) only
+   makes sense for the mobile full-screen sheet, where the panel genuinely
+   takes over the whole viewport. On desktop the panel is a *docked* panel
+   -- the page reflows to stay open and usable beside it (see
+   body.study-panel-active above) -- so a full-viewport backdrop there
+   would silently swallow every click on the rest of the page, defeating
+   that whole point. Confirmed by an automated test where a real click on
+   "New matter" (correctly no longer covered by the panel itself) landed
+   on the backdrop instead. */
+.study-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 24, 32, 0.35);
+  z-index: 950;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+@media (max-width: 640px) {
+  .study-backdrop-visible { opacity: 1; pointer-events: auto; }
+}
+
+.study-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 100vw;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+  z-index: 960;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+}
+.study-panel-open { transform: translateX(0); }
+
+/* The panel deliberately stays open across navigation (so a lesson stays
+   up for reference while browsing) rather than auto-closing on every route
+   change. Fixed-position overlays don't participate in layout, so without
+   this, the panel would silently sit on top of -- and swallow clicks for
+   -- every right-aligned "New X" button on every page for as long as it's
+   open, confirmed by an automated test where a real click on "New matter"
+   landed on the panel's own content instead. Reflowing the page's normal
+   flow away from under the panel (the same approach devtools-style docked
+   panels use) fixes the whole class of overlap at once, rather than
+   patching each affected button individually. Skipped below the panel's
+   own full-screen-sheet breakpoint, where it intentionally covers
+   everything.
+*/
+@media (min-width: 641px) {
+  body.study-panel-active {
+    margin-right: 420px;
+    transition: margin-right 0.2s ease;
+  }
+  /* The toggle is fixed (not part of the flow the margin above shifts),
+     so without this it would sit right where the now-open panel renders
+     on top of it (panel z-index 960 > toggle's 900) -- move it clear of
+     the panel instead of just relying on stacking order, so it's always
+     visible and clickable regardless of panel state. */
+  body.study-panel-active .study-toggle-fixed { right: 436px; }
+}
+
+.study-panel-header {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+.study-panel-header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.study-mode-tabs { margin-bottom: 0; }
+
+.study-panel-body {
+  overflow-y: auto;
+  padding: 16px;
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .study-panel { width: 100vw; }
+  .study-toggle-label { display: none; }
+}
+
+/* Sections use native <details>/<summary> -- keyboard accessible and
+   disclosure-toggleable with no custom JS needed for the open/close state
+   itself (only for which sections start open, set server-side via the
+   `open` attribute in study_panel.js). */
+.study-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  padding: 0 12px;
+}
+.study-section summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.study-section > *:not(summary) { padding-bottom: 12px; }
+
+.study-lesson-footer { margin-top: 12px; }
+
+.topic-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.topic-badge {
+  background: #eef1f6;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.study-code {
+  background: #1b1f27;
+  color: #e5e9f0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.study-code-sql { white-space: pre; }
+
+.study-field { margin: 10px 0; }
+.study-field h4, .study-field h5 { margin-bottom: 4px; }
+
+.study-request-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Lifecycle strip: the generic, always-shown Rails request lifecycle map.
+   Only layers touched by the current lesson's flow are highlighted. */
+.lifecycle-strip {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.lifecycle-node {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.lifecycle-node-active { background: #eaf0fe; color: var(--primary); border-color: var(--primary); font-weight: 600; }
+.lifecycle-node-inactive { color: var(--muted); opacity: 0.55; }
+.lifecycle-arrow { font-size: 11px; color: var(--muted); padding-left: 8px; }
+
+.flow-step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.flow-step { display: flex; gap: 10px; }
+.flow-step-index {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.flow-step-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.flow-step-type {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--primary);
+  font-weight: 700;
+}
+.flow-step-file { font-size: 11px; color: var(--muted); cursor: pointer; }
+.flow-step-file:hover { color: var(--primary); }
+.flow-step-label { margin: 2px 0 0; font-size: 13px; }
+
+.explanation-card { border-left: 3px solid var(--primary); padding-left: 10px; margin-bottom: 12px; }
+.explanation-alt, .explanation-risk { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.relevant-files-group { margin-bottom: 10px; }
+.relevant-files-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.relevant-files-list code { display: inline-block; font-size: 12px; padding: 2px 0; cursor: pointer; }
+.relevant-files-list code:hover { color: var(--primary); }
+
+.sql-explanation { margin-bottom: 14px; }
+.sql-explanation-facts { font-size: 12px; margin: 6px 0 0; }
+.sql-explanation-facts dt { color: var(--muted); font-weight: 600; margin-top: 4px; }
+.sql-explanation-facts dd { margin: 0 0 4px; }
+
+.failure-scenario { border-bottom: 1px solid var(--border); padding: 10px 0; }
+.failure-scenario:last-child { border-bottom: none; }
+
+.prediction-question, .interview-question, .debug-scenario { margin-bottom: 4px; }
+.prediction-answer, .interview-free-text {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  margin: 6px 0;
+  resize: vertical;
+}
+.prediction-reveal, .interview-reveal, .debug-reveal {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.prediction-reveal ul, .interview-reveal ul { margin: 4px 0 8px 18px; }
+
+.interview-options { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.interview-option {
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.interview-option:hover:not(:disabled) { background: var(--bg); }
+.interview-option-selected { border-color: var(--primary); }
+.interview-option-correct { border-color: var(--success); background: #e6f6ec; }
+.interview-option-incorrect { border-color: var(--danger); background: #fdecec; }
+
+.self-assessment { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+.study-lesson-list { display: flex; flex-direction: column; gap: 8px; }
+.study-lesson-list-item {
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.study-lesson-list-item:hover { border-color: var(--primary); }
+
+.learning-progress-stats { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.learning-progress-review { margin: 4px 0 0 18px; font-size: 13px; }

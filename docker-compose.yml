@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: matterdocs
+      POSTGRES_PASSWORD: matterdocs
+      POSTGRES_DB: matterdocs_api_development
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matterdocs"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    command: ["./bin/rails", "server", "-b", "0.0.0.0"]
+    volumes:
+      - .:/rails
+      - storage_data:/rails/storage
+      # Deliberately no separate volume for /usr/local/bundle: gems are
+      # baked into the image by `RUN bundle install` in the Dockerfile.
+      # A persistent volume mounted there would shadow that at runtime,
+      # silently keeping stale gem versions after a Gemfile change even
+      # across `docker compose up --build`. Rebuild speed instead comes
+      # from Docker's own layer caching (the Gemfile COPY + bundle
+      # install layer only re-runs when Gemfile/Gemfile.lock change).
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db
+      DATABASE_USERNAME: matterdocs
+      DATABASE_PASSWORD: matterdocs
+      DATABASE_NAME: matterdocs_api_development
+      JWT_SECRET: development-only-jwt-secret-change-me
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+  # Minimal vanilla-JS test frontend (frontend/) -- static files, no build
+  # step, so nginx just serves them directly. See frontend/README.md.
+  frontend:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:
+  storage_data:

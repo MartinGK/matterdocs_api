@@ -1,0 +1,26 @@
+# PostgreSQL configuration. Connection details are supplied via environment
+# variables so the same codebase works locally, in Docker Compose, and in CI.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  port: <%= ENV.fetch("DATABASE_PORT", 5432) %>
+  username: <%= ENV.fetch("DATABASE_USERNAME", "matterdocs") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "matterdocs") %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "matterdocs_api_development") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "matterdocs_api_test") %>
+  # Higher than default: concurrency specs open several real connections
+  # at once (one per thread) to exercise pessimistic locking honestly.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 10) %>
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "matterdocs_api_production") %>
+  url: <%= ENV["DATABASE_URL"] %>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MatterDocs</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="toast-host" class="toast-host"></div>
+
+  <header id="shell-header" class="shell-header hidden">
+    <div class="shell-header-inner container">
+      <a href="#/clients" class="brand">MatterDocs</a>
+      <nav id="shell-nav" class="shell-nav"></nav>
+      <div id="shell-org" class="shell-org"></div>
+    </div>
+  </header>
+
+  <!-- Always visible, even logged out -- Study Mode's Login lesson is
+       triggered by the login request itself, so the toggle can't live only
+       inside the shell header, which stays hidden until a session exists. -->
+  <div id="study-toggle-host" class="study-toggle-fixed"></div>
+
+  <main id="app" class="container"></main>
+
+  <div id="study-panel-root"></div>
+
+  <script type="module" src="/js/app.js?v=1"></script>
+</body>
+</html>

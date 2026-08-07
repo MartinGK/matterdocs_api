@@ -1,0 +1,1058 @@
+openapi: 3.0.3
+info:
+  title: MatterDocs API
+  description: |
+    Multi-tenant document management API for law firms.
+
+    ## Authentication
+    Obtain an access token from `POST /api/v1/auth/login` (or `/register`)
+    and send it as `Authorization: Bearer <token>` on every subsequent
+    request. Tokens are short-lived (15 minutes).
+
+    ## Multi-tenancy
+    Every business endpoint (everything except `/auth/*` and `/me`)
+    requires an `X-Organization-Id` header identifying which of the
+    caller's organizations the request applies to. The API verifies the
+    caller actually belongs to that organization on every request.
+
+    ## Response envelope
+    Successful responses wrap the resource in `{ "data": ..., "meta": ... }`.
+    Errors use `{ "error": { "code", "message", "details" } }`. See the
+    schemas below for the exact shapes.
+  version: "1.0"
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Auth
+  - name: Clients
+  - name: Matters
+  - name: Matter Members
+  - name: Documents
+  - name: Document Versions
+  - name: Audit Events
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    OrganizationId:
+      name: X-Organization-Id
+      in: header
+      required: true
+      description: The organization this request applies to. The caller must belong to it.
+      schema:
+        type: string
+        example: "1"
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        default: 25
+
+  schemas:
+    Meta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        pages: { type: integer, example: 3 }
+        count: { type: integer, example: 62 }
+        limit: { type: integer, example: 25 }
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: "validation_error" }
+            message: { type: string, example: "The request could not be processed" }
+            details:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+              example: { name: ["can't be blank"] }
+
+    ForbiddenError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: "forbidden" }
+            message: { type: string, example: "You do not have permission to perform this action" }
+
+    NotFoundError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: "not_found" }
+            message: { type: string, example: "The requested resource could not be found" }
+
+    UnauthorizedError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: "unauthorized" }
+            message: { type: string, example: "Authentication credentials are missing or invalid" }
+
+    User:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "user" }
+        attributes:
+          type: object
+          properties:
+            email: { type: string, example: "jane.doe@example.com" }
+            first_name: { type: string, example: "Jane" }
+            last_name: { type: string, example: "Doe" }
+            active: { type: boolean }
+            created_at: { type: string, format: date-time }
+
+    Client:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "client" }
+        attributes:
+          type: object
+          properties:
+            name: { type: string, example: "Acme Corp" }
+            reference_number: { type: string, example: "C-0001" }
+            active: { type: boolean }
+            organization_id: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    Matter:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "matter" }
+        attributes:
+          type: object
+          properties:
+            name: { type: string, example: "Acquisition of WidgetCo" }
+            reference_number: { type: string, example: "M-0001" }
+            description: { type: string, nullable: true }
+            status: { type: string, enum: [open, closed, archived] }
+            client_id: { type: string }
+            opened_at: { type: string, format: date-time, nullable: true }
+            closed_at: { type: string, format: date-time, nullable: true }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    MatterMembership:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "matter_membership" }
+        attributes:
+          type: object
+          properties:
+            matter_id: { type: string }
+            user_id: { type: string }
+            role: { type: string, enum: [viewer, editor, owner] }
+            user_email: { type: string }
+            user_full_name: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    Document:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "document" }
+        attributes:
+          type: object
+          properties:
+            matter_id: { type: string }
+            name: { type: string, example: "Purchase Agreement" }
+            description: { type: string, nullable: true }
+            document_type: { type: string, example: "contract" }
+            current_version_id: { type: string, nullable: true }
+            current_version_number: { type: integer, nullable: true }
+            created_by_id: { type: string }
+            checked_out_by_id: { type: string, nullable: true }
+            checked_out_at: { type: string, format: date-time, nullable: true }
+            deleted_at: { type: string, format: date-time, nullable: true }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    DocumentVersion:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "document_version" }
+        attributes:
+          type: object
+          properties:
+            document_id: { type: string }
+            version_number: { type: integer, example: 1 }
+            notes: { type: string, nullable: true }
+            checksum: { type: string, example: "b2f5ff47436671b6e533d8dc3614845d..." }
+            file_size: { type: integer, example: 48213 }
+            content_type: { type: string, example: "application/pdf" }
+            filename: { type: string, example: "agreement.pdf" }
+            created_by_id: { type: string }
+            created_at: { type: string, format: date-time }
+
+    AuditEvent:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        type: { type: string, example: "audit_event" }
+        attributes:
+          type: object
+          properties:
+            organization_id: { type: string }
+            actor_id: { type: string, nullable: true }
+            action: { type: string, example: "document.created" }
+            auditable_type: { type: string, example: "Document" }
+            auditable_id: { type: string }
+            metadata: { type: object }
+            ip_address: { type: string, nullable: true }
+            user_agent: { type: string, nullable: true }
+            created_at: { type: string, format: date-time }
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/UnauthorizedError" }
+    Forbidden:
+      description: Authenticated, but not permitted to perform this action
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ForbiddenError" }
+    NotFound:
+      description: Not found (also returned for records outside the caller's organization, to avoid leaking existence)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/NotFoundError" }
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  required: [email, password, first_name, last_name]
+                  properties:
+                    email: { type: string }
+                    password: { type: string, format: password, minLength: 8 }
+                    password_confirmation: { type: string, format: password }
+                    first_name: { type: string }
+                    last_name: { type: string }
+              example:
+                user:
+                  email: new.lawyer@example.com
+                  password: supersecret1
+                  password_confirmation: supersecret1
+                  first_name: New
+                  last_name: Lawyer
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/User" }
+                  meta:
+                    type: object
+                    properties:
+                      access_token: { type: string }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and obtain an access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string, format: password }
+              example:
+                email: jane.doe@example.com
+                password: secretpass123
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/User" }
+                  meta:
+                    type: object
+                    properties:
+                      access_token: { type: string }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many login attempts (rate limited)
+
+  /api/v1/me:
+    get:
+      tags: [Auth]
+      summary: Current user profile and organization memberships
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/User" }
+                  meta:
+                    type: object
+                    properties:
+                      organizations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                            slug: { type: string }
+                            role: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/v1/clients:
+    get:
+      tags: [Clients]
+      summary: List clients in the current organization
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - name: q
+          in: query
+          description: Partial, case-insensitive match on name
+          schema: { type: string }
+        - name: active
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Client" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "400":
+          description: X-Organization-Id header missing
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Clients]
+      summary: Create a client (admin/lawyer only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client:
+                  type: object
+                  required: [name, reference_number]
+                  properties:
+                    name: { type: string }
+                    reference_number: { type: string }
+                    active: { type: boolean }
+              example:
+                client: { name: "Acme Corp", reference_number: "C-0001" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Client" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/clients/{id}:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Clients]
+      summary: Show a client
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Client" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Clients]
+      summary: Update a client
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    reference_number: { type: string }
+                    active: { type: boolean }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Client" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/matters:
+    get:
+      tags: [Matters]
+      summary: List matters accessible to the current user
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - { name: client_id, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [open, closed, archived] } }
+        - { name: member_id, in: query, schema: { type: string } }
+        - { name: reference_number, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Matter" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+    post:
+      tags: [Matters]
+      summary: Create a matter (creator becomes its owner)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                matter:
+                  type: object
+                  required: [client_id, name, reference_number]
+                  properties:
+                    client_id: { type: string }
+                    name: { type: string }
+                    reference_number: { type: string }
+                    description: { type: string }
+              example:
+                matter:
+                  client_id: "1"
+                  name: "Acquisition of WidgetCo"
+                  reference_number: "M-0001"
+                  description: "Asset purchase agreement negotiation"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Matter" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/matters/{id}:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Matters]
+      summary: Show a matter (org admin or matter member only)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Matter" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Matters]
+      summary: Update a matter (owner or org admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                matter:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    description: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Matter" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/matters/{id}/close:
+    post:
+      tags: [Matters]
+      summary: Close a matter (owner or org admin only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Matter" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/matters/{id}/archive:
+    post:
+      tags: [Matters]
+      summary: Archive a matter (owner or org admin only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Matter" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/matters/{id}/audit_events:
+    get:
+      tags: [Audit Events]
+      summary: Audit events for a matter (owner or org admin only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: actor_id, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: auditable_type, in: query, schema: { type: string } }
+        - { name: created_from, in: query, schema: { type: string, format: date-time } }
+        - { name: created_to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/matters/{matter_id}/members:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: matter_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Matter Members]
+      summary: List a matter's members
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/MatterMembership" } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Matter Members]
+      summary: Add a member to the matter (owner or org admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, role]
+              properties:
+                user_id: { type: string }
+                role: { type: string, enum: [viewer, editor, owner] }
+              example: { user_id: "5", role: "editor" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/MatterMembership" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/matters/{matter_id}/members/{id}:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: matter_id, in: path, required: true, schema: { type: string } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [Matter Members]
+      summary: Change a member's role (owner or org admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role: { type: string, enum: [viewer, editor, owner] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/MatterMembership" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      tags: [Matter Members]
+      summary: Remove a member from the matter (owner or org admin only)
+      responses:
+        "204": { description: Removed }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/matters/{matter_id}/documents:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: matter_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Documents]
+      summary: List documents in a matter
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Document" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+    post:
+      tags: [Documents]
+      summary: Upload a document (creates the document and its first version)
+      description: Editors and owners only. The matter must be open.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, document_type, file]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                document_type: { type: string }
+                version_notes: { type: string }
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "415":
+          description: Unsupported file type (detected from file content, not the client-supplied header)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: File exceeds the configured maximum size
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: Matter is not open, or validation failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/v1/documents/search:
+    get:
+      tags: [Documents]
+      summary: Search documents accessible to the current user
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - { name: q, in: query, description: "Matches document/matter/client name, description, and reference numbers", schema: { type: string } }
+        - { name: client_id, in: query, schema: { type: string } }
+        - { name: matter_id, in: query, schema: { type: string } }
+        - { name: document_type, in: query, schema: { type: string } }
+        - { name: created_by_id, in: query, schema: { type: string } }
+        - { name: content_type, in: query, schema: { type: string } }
+        - { name: created_from, in: query, schema: { type: string, format: date-time } }
+        - { name: created_to, in: query, schema: { type: string, format: date-time } }
+        - { name: sort, in: query, description: "created_at or name; prefix with - for descending", schema: { type: string, example: "-created_at" } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Document" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+
+  /api/v1/documents/{id}:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Documents]
+      summary: Show a document
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Documents]
+      summary: Update document metadata (editors and owners only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                document:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    description: { type: string }
+                    document_type: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      tags: [Documents]
+      summary: Soft-delete a document (owner or org admin only)
+      responses:
+        "204": { description: Deleted }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/documents/{id}/restore:
+    post:
+      tags: [Documents]
+      summary: Restore a soft-deleted document (owner or org admin only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/documents/{id}/check_out:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Documents]
+      summary: Check out a document (editors and owners only)
+      responses:
+        "200":
+          description: Checked out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: Already checked out by someone else
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      tags: [Documents]
+      summary: Release a checkout (the checkout owner or a matter owner only)
+      responses:
+        "200":
+          description: Released
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Document" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422":
+          description: Document is not checked out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/v1/documents/{id}/audit_events:
+    get:
+      tags: [Audit Events]
+      summary: Audit events for a document (matter owner or org admin only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: actor_id, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: auditable_type, in: query, schema: { type: string } }
+        - { name: created_from, in: query, schema: { type: string, format: date-time } }
+        - { name: created_to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/documents/{document_id}/versions:
+    parameters:
+      - $ref: "#/components/parameters/OrganizationId"
+      - { name: document_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Document Versions]
+      summary: List a document's versions, newest first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/DocumentVersion" } }
+    post:
+      tags: [Document Versions]
+      summary: Upload a new version
+      description: |
+        Editors and owners only. If the document is checked out, only the
+        user who checked it out may create a version. Version numbers are
+        assigned under a pessimistic lock on the document row, so
+        concurrent requests never collide.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                notes: { type: string }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/DocumentVersion" }
+        "403":
+          description: Not an editor/owner on this matter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ForbiddenError" }
+        "409":
+          description: Checked out by a different user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "415": { description: Unsupported file type }
+        "413": { description: File too large }
+        "422": { description: Matter is not open }
+
+  /api/v1/document_versions/{id}:
+    get:
+      tags: [Document Versions]
+      summary: Show a document version
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/DocumentVersion" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/document_versions/{id}/download:
+    get:
+      tags: [Document Versions]
+      summary: Download the version's file
+      description: |
+        Streams the file through the API (not a redirect to a storage
+        URL), so the authorization check above always runs before any
+        byte is served. Viewers and above may download.
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The file
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/audit_events:
+    get:
+      tags: [Audit Events]
+      summary: Organization-wide audit log (organization admins only)
+      parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - { name: actor_id, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: auditable_type, in: query, schema: { type: string } }
+        - { name: created_from, in: query, schema: { type: string, format: date-time } }
+        - { name: created_to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "403": { $ref: "#/components/responses/Forbidden" }
