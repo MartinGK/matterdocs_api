@@ -129,7 +129,7 @@ GEM
     json-schema (6.2.0)
       addressable (~> 2.8)
       bigdecimal (>= 3.1, < 5)
-    jwt (3.2.0)
+    jwt (3.3.0)
       base64
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
@@ -354,7 +354,7 @@ DEPENDENCIES
   dotenv-rails (= 3.2.0)
   factory_bot_rails (= 6.5.1)
   faker (= 3.8.0)
-  jwt (= 3.2.0)
+  jwt (= 3.3.0)
   ostruct (= 0.6.3)
   pagy (= 9.4.0)
   pg (= 1.5.9)

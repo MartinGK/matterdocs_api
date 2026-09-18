@@ -11,7 +11,7 @@ gem "ostruct", "0.6.3" # transitive dep of rswag-ui; pinned ahead of Ruby 3.5 re
 
 # Authentication / passwords
 gem "bcrypt", "3.1.22"
-gem "jwt", "3.2.0"
+gem "jwt", "3.3.0"
 
 # Authorization
 gem "pundit", "2.5.2"
